@@ -596,6 +596,11 @@ function updateReleases() {
 async function onConnectDevice(device) {
     console.log('connect', device);
 
+    // The Mecha Comet flasher (comet.js) drives this device itself
+    if (window.cometActive) {
+        return;
+    }
+
     const table = document.getElementById('devices');
 
     const existing = document.querySelectorAll('#devices tr[data-serial="' + device.serialNumber + '"]');
@@ -682,7 +687,9 @@ async function onConnectDevice(device) {
             }
         }
     }
-    if (codename === null) {
+    if (codename === null && device.vendorId === 0x1fc9) {
+        td_product.innerHTML = 'NXP U-Boot (' + product + ') &mdash; for a Mecha Comet use the section below';
+    } else if (codename === null) {
         td_product.innerHTML = 'Unknown device (' + product + ')';
     } else {
         if (codenames.length > 1) {
@@ -721,7 +728,17 @@ function changeCodename(widget) {
     return true;
 }
 
+// NXP (Mecha Comet) U-Boot fastboot devices are driven by comet.js. Never
+// pick them up automatically here: resetting/claiming them would break a
+// Comet flash running in this or another tab.
+function isCometDevice(device) {
+    return device.vendorId === 0x1fc9;
+}
+
 function onConnect(event) {
+    if (isCometDevice(event.device)) {
+        return;
+    }
     onConnectDevice(event.device);
 }
 
@@ -747,7 +764,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     let devices = await navigator.usb.getDevices();
     for (let i = 0; i < devices.length; i++) {
-        onConnectDevice(devices[i]);
+        if (!isCometDevice(devices[i])) {
+            onConnectDevice(devices[i]);
+        }
     }
 
     navigator.usb.addEventListener('connect', onConnect);

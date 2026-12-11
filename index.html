@@ -102,6 +102,53 @@
                 }
             }
 
+            .comet {
+                margin-top: 48px;
+            }
+
+            .comet table.comet-form td {
+                padding: 4px 8px 4px 0;
+                vertical-align: top;
+            }
+
+            .comet table.comet-form {
+                margin-bottom: 16px;
+            }
+
+            #comet-steps li.comet-pending {
+                color: #aaa;
+            }
+
+            #comet-steps li.comet-active {
+                color: #090;
+            }
+
+            #comet-steps li.comet-failed {
+                color: #f00;
+            }
+
+            #comet-steps progress {
+                width: 100%;
+                max-width: 400px;
+            }
+
+            #comet-device-status {
+                margin-left: 8px;
+            }
+
+            #comet-device-status.ok {
+                color: #090;
+                font-weight: bold;
+            }
+
+            #comet-log {
+                max-height: 300px;
+                overflow: auto;
+                font-size: 12px;
+                white-space: pre-wrap;
+                word-break: break-all;
+            }
+
             @media (prefers-color-scheme: dark) {
                 table#devices {
                     background: #222;
@@ -152,7 +199,72 @@
                 <p>
                     The web flasher uses WebUSB to flash a Nura image to your device.
                 </p>
-                <h2>Connected devices</h2>
+                <div id="comet" class="comet">
+                    <h2>Mecha Comet</h2>
+                    <p>
+                        Flash a Mechanix OS image built with mecha-make to the eMMC of a Mecha Comet. This does the
+                        same as <code>uuu -b emmc_all flash.bin image.raw</code>.
+                    </p>
+                    <div id="comet-nohid" class="error" style="display: none;">
+                        This browser has no WebHID support, so the device can't be started from USB boot mode.
+                        Use a Chromium based browser, or put the device in U-Boot fastboot some other way.
+                    </div>
+                    <ol id="comet-howto-usbboot">
+                        <li>Power off the Comet and set the boot switch to USB (serial download) boot.</li>
+                        <li>Connect the Comet's USB-C port to this computer and power it on.</li>
+                        <li>Press <i>Connect Comet</i> below and select the NXP device (e.g. "SE Blank 865").</li>
+                        <li>Pick the bootloader and OS image, then press <i>Start flashing</i>.</li>
+                    </ol>
+                    <ol id="comet-howto-fastboot" style="display: none;">
+                        <li>Start U-Boot fastboot on the Comet (<code>fastboot 0</code>) and connect it over USB-C.</li>
+                        <li>Pick the OS image (and the bootloader if you want to write it too), then press
+                            <i>Start flashing</i>.</li>
+                    </ol>
+                    <table class="comet-form">
+                        <tr>
+                            <td>Device</td>
+                            <td><button id="comet-connect">Connect Comet</button>
+                                <span id="comet-device-status">not connected</span></td>
+                        </tr>
+                        <tr>
+                            <td><label for="comet-mode">Device state</label></td>
+                            <td>
+                                <select id="comet-mode">
+                                    <option value="usbboot">USB boot mode (boot switch)</option>
+                                    <option value="fastboot">Already in U-Boot fastboot</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><label for="comet-bootloader">Bootloader</label></td>
+                            <td><input type="file" id="comet-bootloader" accept=".bin"> <small>flash.bin</small></td>
+                        </tr>
+                        <tr>
+                            <td><label for="comet-image">OS image</label></td>
+                            <td><input type="file" id="comet-image" accept=".raw,.img,.xz">
+                                <small>mechanix-os-*.raw (or .raw.xz)</small></td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td><label><input type="checkbox" id="comet-write-bootloader" checked>
+                                Also write the bootloader to the eMMC boot partition</label></td>
+                        </tr>
+                    </table>
+                    <button id="comet-start">Start flashing</button>
+                    <button id="comet-fastboot-access" style="display: none;">Give access to fastboot device</button>
+                    <ol id="comet-steps"></ol>
+                    <div id="comet-error"></div>
+                    <div id="comet-done" style="display: none;">
+                        <p><b>Flashing complete.</b> Power off the Comet, set the boot switch back to eMMC boot and
+                            power it on again.</p>
+                    </div>
+                    <details>
+                        <summary>Log</summary>
+                        <pre id="comet-log"></pre>
+                    </details>
+                </div>
+
+                <h2>Phones: connected devices</h2>
                 <p>
                     Put your device in fastboot mode and use the "Give access" button to allow the flasher to control
                     it.
@@ -218,4 +330,5 @@
     <script src="vendor/xzwasm.min.js"></script>
     <script src="sparse.js"></script>
     <script src="flasher.js"></script>
+    <script src="comet.js"></script>
 </html>
