@@ -1,334 +1,107 @@
 <!doctype html>
-<html>
+<html lang="en">
     <head>
-        <title>Nura // Web Flasher</title>
+        <title>Mecha Webflasher</title>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="css/style.css">
-        <link rel="stylesheet" href="css/images.css">
-        <link rel="shortcut icon" href="img/favicon_images.ico">
-        <style>
-            button {
-                background: #009900;
-                color: white;
-                border: none;
-                border-radius: 7px;
-                margin-bottom: 4px;
-                padding: 4px 8px;
-                cursor: pointer;
-            }
-
-            button:disabled {
-                background: #ccc;
-            }
-
-            table#devices {
-                background: #eee;
-                color: black;
-                width: 100%;
-            }
-
-            span.release {
-                margin-left: 4px;
-            }
-
-            div.spinner {
-                border: 3px solid #ddd;
-                border-top: 3px solid #090;
-                border-radius: 50%;
-                width: 10px;
-                height: 10px;
-                animation: spin 1.5s linear infinite;
-            }
-
-            .boxes {
-                display: flex;
-                gap: 20px;
-            }
-
-            .boxes .box {
-                background: #eee;
-                color: black;
-                flex-grow: 1;
-                padding: 10px;
-            }
-
-            h3 {
-                text-align: center;
-                margin-top: 0;
-
-            }
-
-            details summary {
-                cursor: pointer;
-            }
-
-            table.fancy {
-                width: 100%;
-                border-collapse: separate;
-                border-spacing: 0;
-            }
-
-            table.fancy th {
-                text-align: left;
-            }
-
-            table.fancy td {
-                border-bottom: 1px solid #eee;
-            }
-
-            @keyframes spin {
-                0% {
-                    transform: rotate(0deg);
-                }
-                100% {
-                    transform: rotate(360deg);
-                }
-            }
-
-            div.error {
-                border: 1px solid red;
-                padding: 20px;
-            }
-
-            @media screen and (max-width: 710px) {
-                .col-product select {
-                    display: block;
-                    width: 100%;
-                }
-
-                div.boxes {
-                    flex-direction: column;
-                }
-            }
-
-            .comet {
-                margin-top: 48px;
-            }
-
-            .comet table.comet-form td {
-                padding: 4px 8px 4px 0;
-                vertical-align: top;
-            }
-
-            .comet table.comet-form {
-                margin-bottom: 16px;
-            }
-
-            #comet-steps li.comet-pending {
-                color: #aaa;
-            }
-
-            #comet-steps li.comet-active {
-                color: #090;
-            }
-
-            #comet-steps li.comet-failed {
-                color: #f00;
-            }
-
-            #comet-steps progress {
-                width: 100%;
-                max-width: 400px;
-            }
-
-            #comet-device-status {
-                margin-left: 8px;
-            }
-
-            #comet-device-status.ok {
-                color: #090;
-                font-weight: bold;
-            }
-
-            #comet-log {
-                max-height: 300px;
-                overflow: auto;
-                font-size: 12px;
-                white-space: pre-wrap;
-                word-break: break-all;
-            }
-
-            @media (prefers-color-scheme: dark) {
-                table#devices {
-                    background: #222;
-                    color: white;
-                }
-
-                .boxes .box {
-                    background: #222;
-                    color: white;
-                }
-
-                table.fancy td {
-                    border-bottom: 1px solid #000;
-                }
-            }
-
-            @media (pointer: coarse) {
-                button {
-                    padding: 8px 16px;
-                }
-
-                select {
-                    padding: 8px 16px;
-                }
-            }
-        </style>
+        <meta name="description" content="Flash Mechanix OS to a Mecha Comet from your browser.">
+        <link rel="stylesheet" href="css/style.css?v=3">
+        <link rel="icon" type="image/svg+xml" href="img/mecha-icon-black.svg" media="(prefers-color-scheme: light)">
+        <link rel="icon" type="image/svg+xml" href="img/mecha-icon-white.svg" media="(prefers-color-scheme: dark)">
+        <link rel="apple-touch-icon" href="img/mecha-icon-black.png">
     </head>
     <body>
         <header class="header">
-            <a class="logo" name="^" href="/">
-                <img src="img/logo-new.svg">
-                <span>Web Flasher</span>
+            <a class="logo" href="/">
+                <img src="img/mecha-icon-white.svg" alt="">
+                <span>Mecha Webflasher</span>
             </a>
         </header>
         <main class="main">
             <div id="nosupport" style="display: none;">
                 <h1>Unsupported browser</h1>
                 <p>
-                    Your browser does not <a href="https://caniuse.com/webusb">support WebUSB</a> which is required for
-                    the web flasher to function.
+                    Your browser does not <a href="https://caniuse.com/webusb">support WebUSB</a>, which the
+                    flasher needs. Use a Chromium-based browser such as Chrome, Edge or Brave.
                 </p>
             </div>
             <noscript>
-                <h1>Javascript required</h1>
-                <p>This feature requires javascript and support for WebUSB</p>
+                <h1>JavaScript required</h1>
+                <p>The flasher needs JavaScript and a browser with WebUSB support.</p>
             </noscript>
-            <div id="supported" style="display: none;">
+            <div id="comet" class="comet" style="display: none;">
+                <h2>Mecha Comet</h2>
                 <p>
-                    The web flasher uses WebUSB to flash a Nura image to your device.
+                    Flash a Mechanix OS image to the eMMC of a Mecha Comet over USB.
                 </p>
-                <div id="comet" class="comet">
-                    <h2>Mecha Comet</h2>
-                    <p>
-                        Flash a Mechanix OS image built with mecha-make to the eMMC of a Mecha Comet. This does the
-                        same as <code>uuu -b emmc_all flash.bin image.raw</code>.
-                    </p>
-                    <div id="comet-nohid" class="error" style="display: none;">
-                        This browser has no WebHID support, so the device can't be started from USB boot mode.
-                        Use a Chromium based browser, or put the device in U-Boot fastboot some other way.
-                    </div>
-                    <ol id="comet-howto-usbboot">
-                        <li>Power off the Comet and set the boot switch to USB (serial download) boot.</li>
-                        <li>Connect the Comet's USB-C port to this computer and power it on.</li>
-                        <li>Press <i>Connect Comet</i> below and select the NXP device (e.g. "SE Blank 865").</li>
-                        <li>Pick the bootloader and OS image, then press <i>Start flashing</i>.</li>
-                    </ol>
-                    <ol id="comet-howto-fastboot" style="display: none;">
-                        <li>Start U-Boot fastboot on the Comet (<code>fastboot 0</code>) and connect it over USB-C.</li>
-                        <li>Pick the OS image (and the bootloader if you want to write it too), then press
-                            <i>Start flashing</i>.</li>
-                    </ol>
-                    <table class="comet-form">
-                        <tr>
-                            <td>Device</td>
-                            <td><button id="comet-connect">Connect Comet</button>
-                                <span id="comet-device-status">not connected</span></td>
-                        </tr>
-                        <tr>
-                            <td><label for="comet-mode">Device state</label></td>
-                            <td>
-                                <select id="comet-mode">
-                                    <option value="usbboot">USB boot mode (boot switch)</option>
-                                    <option value="fastboot">Already in U-Boot fastboot</option>
-                                </select>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td><label for="comet-bootloader">Bootloader</label></td>
-                            <td><input type="file" id="comet-bootloader" accept=".bin"> <small>flash.bin</small></td>
-                        </tr>
-                        <tr>
-                            <td><label for="comet-image">OS image</label></td>
-                            <td><input type="file" id="comet-image" accept=".raw,.img,.xz">
-                                <small>mechanix-os-*.raw (or .raw.xz)</small></td>
-                        </tr>
-                        <tr>
-                            <td></td>
-                            <td><label><input type="checkbox" id="comet-write-bootloader" checked>
-                                Also write the bootloader to the eMMC boot partition</label></td>
-                        </tr>
-                    </table>
-                    <button id="comet-start">Start flashing</button>
-                    <button id="comet-fastboot-access" style="display: none;">Give access to fastboot device</button>
-                    <ol id="comet-steps"></ol>
-                    <div id="comet-error"></div>
-                    <div id="comet-done" style="display: none;">
-                        <p><b>Flashing complete.</b> Power off the Comet, set the boot switch back to eMMC boot and
-                            power it on again.</p>
-                    </div>
-                    <details>
-                        <summary>Log</summary>
-                        <pre id="comet-log"></pre>
-                    </details>
+                <div id="comet-nohid" class="error" style="display: none;">
+                    This browser has no WebHID support, so the device can't be started from USB boot mode.
+                    Use a Chromium-based browser, or put the device in U-Boot fastboot some other way.
                 </div>
-
-                <h2>Phones: connected devices</h2>
-                <p>
-                    Put your device in fastboot mode and use the "Give access" button to allow the flasher to control
-                    it.
-                </p>
-                <button id="request-device">Give access</button>
-                <table id="devices">
-                </table>
-                <h4>Supported devices</h4>
-                <p>This is a list of all the devices that are currently supported in this flasher</p>
-                <table id="supporteddevices" class="fancy">
+                <ol id="comet-howto-usbboot">
+                    <li>Power off the Comet and set the boot switch to USB (serial download) boot.</li>
+                    <li>Connect the Comet's USB-C port to this computer and power it on.</li>
+                    <li>Press <i>Connect Comet</i> below and select the NXP device (e.g. "SE Blank 865").</li>
+                    <li>Pick the bootloader and OS image, then press <i>Start flashing</i>.</li>
+                </ol>
+                <ol id="comet-howto-fastboot" style="display: none;">
+                    <li>Start U-Boot fastboot on the Comet (<code>fastboot 0</code>) and connect it over USB-C.</li>
+                    <li>Pick the OS image (and the bootloader if you want to write it too), then press
+                        <i>Start flashing</i>.</li>
+                </ol>
+                <table class="comet-form">
                     <tr>
-                        <th>Name</th>
-                        <th>Codename</th>
+                        <td>Device</td>
+                        <td><button id="comet-connect">Connect Comet</button>
+                            <span id="comet-device-status">not connected</span></td>
+                    </tr>
+                    <tr>
+                        <td><label for="comet-mode">Device state</label></td>
+                        <td>
+                            <select id="comet-mode">
+                                <option value="usbboot">USB boot mode (boot switch)</option>
+                                <option value="fastboot">Already in U-Boot fastboot</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><label for="comet-bootloader">Bootloader</label></td>
+                        <td><input type="file" id="comet-bootloader" accept=".bin"> <small>flash.bin</small></td>
+                    </tr>
+                    <tr>
+                        <td><label for="comet-image">OS image</label></td>
+                        <td><input type="file" id="comet-image" accept=".raw,.img,.xz">
+                            <small>mechanix-os-*.raw (or .raw.xz)</small></td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td><label><input type="checkbox" id="comet-write-bootloader" checked>
+                            Also write the bootloader to the eMMC boot partition</label></td>
                     </tr>
                 </table>
-            </div>
-            <div id="selection" style="display: none;">
-                <h2>Image selection</h2>
-                <div class="boxes">
-                    <div class="deviceinfo box">
-                        <h3>Device info</h3>
-                        <p><b>Name:</b></p>
-                        <p><span id="select-device-name"></span></p>
-                        <p><b>Codename:</b></p>
-                        <p><span id="select-device-codename"></span></p>
-                    </div>
-                    <div class="stable box">
-                        <h3>Latest stable</h3>
-                        <p><i>Recommended builds for trying out Nura</i></p>
-                        <p><b>Version:</b> <span id="stable-version"></span></p>
-                        <table id="stable-images"></table>
-                    </div>
-                    <div class="edge box">
-                        <h3>Latest edge</h3>
-                        <p><i>Untested experimental builds</i></p>
-                        <table id="edge-images"></table>
-                    </div>
+                <button id="comet-start">Start flashing</button>
+                <button id="comet-fastboot-access" style="display: none;">Give access to fastboot device</button>
+                <ol id="comet-steps"></ol>
+                <div id="comet-error"></div>
+                <div id="comet-done" style="display: none;">
+                    <p><b>Flashing complete.</b> Power off the Comet, set the boot switch back to eMMC boot and
+                        power it on again.</p>
                 </div>
-                <div class="old" style="margin-top: 48px">
-                    <details>
-                        <summary>All images</summary>
-                        <table id="old-images" class="fancy"></table>
-                    </details>
-                </div>
-            </div>
-            <div id="flasher" style="display: none;">
-                <h2>Flashing</h2>
-                <p><b>Image:</b> <span id="image-name"></span></p>
-                <button id="start">Start flashing</button>
-                <ol id="steps"></ol>
-                <div id="flasher-error"></div>
+                <details>
+                    <summary>Log</summary>
+                    <pre id="comet-log"></pre>
+                </details>
             </div>
         </main>
         <footer>
             <div class="source">
-                <a href="https://gitlab.postmarketos.org/postmarketOS/webflash">source</a>
+                &copy; 2026 Mecha (<a href="https://github.com/mecha-org/webflash">source</a>)
             </div>
-            <div class="copyright">
-                &copy; 2026 Nura contributors
+            <div class="credit">
+                Based on Nura's webflash (<a href="https://gitlab.nura.eco/nura/webflash">source</a>)
             </div>
         </footer>
+        <script src="vendor/xzwasm.min.js?v=2"></script>
+        <script src="comet.js?v=2"></script>
     </body>
-    <script src="vendor/xzwasm.min.js"></script>
-    <script src="sparse.js"></script>
-    <script src="flasher.js"></script>
-    <script src="comet.js"></script>
 </html>

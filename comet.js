@@ -791,7 +791,11 @@
         if (!$('comet')) return;
         log('Page loaded (' + navigator.userAgent.replace(/^.*(Chrome\/[0-9.]+).*$/, '$1') +
             ', WebUSB: ' + (navigator.usb !== undefined) + ', WebHID: ' + (navigator.hid !== undefined) + ')');
-        if (navigator.usb === undefined) return;
+        if (navigator.usb === undefined) {
+            $('nosupport').style.display = 'block';
+            return;
+        }
+        $('comet').style.display = 'block';
         if (navigator.hid === undefined) {
             $('comet-nohid').style.display = 'block';
             $('comet-mode').value = 'fastboot';

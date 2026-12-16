@@ -1,20 +1,19 @@
-# WebFlash
+# Mecha Webflasher
 
-This is a WebUSB based Nura flasher. It tries to guess which device is
-attached by probing fastboot and shows a dropdown if the result is inconclusive.
-
-The images are fetched from images.nura.eco and decompressed with xzwasm.
+A browser-based flasher for the Mecha Comet, served at
+https://webflash.mecha.so. It writes a Mechanix OS image to the Comet's eMMC
+over WebHID and WebUSB, so no tools need to be installed.
 
 ## License
 
-This code is licensed as GPL3
-
-It uses the sparse file decoder/encoder from [fastboot.js](https://github.com/kdrag0n/fastboot.js)
-and [xzwasm](https://github.com/SteveSanderson/xzwasm) for uncompressing the .xz images.
+This code is licensed as GPL3. It is based on Nura's webflash
+(https://gitlab.nura.eco/nura/webflash), which in turn comes from the
+postmarketOS webflash project. It uses [xzwasm](https://github.com/SteveSanderson/xzwasm) to
+decompress `.xz` images.
 
 ## Mecha Comet (NXP i.MX8M Plus)
 
-The "Mecha Comet" section flashes a raw Mechanix OS image (as produced by
+The flasher writes a raw Mechanix OS image (as produced by
 mecha-make) to the Comet's eMMC. It does the same as
 `uuu -b emmc_all flash.bin mechanix-os.raw`:
 
